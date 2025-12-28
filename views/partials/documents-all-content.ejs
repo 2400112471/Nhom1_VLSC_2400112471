@@ -1,0 +1,11 @@
+<h2>All uploaded documents</h2>
+
+<ul>
+  <% docs.forEach(d => { %>
+    <li>
+      <strong><%= d.username %></strong> —
+      <%= d.originalName %>
+      <a href="<%= d.url %>" target="_blank">View</a>
+    </li>
+  <% }) %>
+</ul>

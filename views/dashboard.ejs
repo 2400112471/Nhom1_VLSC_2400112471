@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>TravelBooking Admin Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f5faff;
+      display: flex;
+      flex-direction: row;
+    }
+
+    .sidebar {
+      width: 220px;
+      background-color: #ff8000;
+      color: white;
+      padding: 20px;
+    }
+
+    .sidebar h2 {
+      font-size: 18px;
+      margin-bottom: 25px;
+    }
+
+    .sidebar a {
+      display: block;
+      color: white;
+      text-decoration: none;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .sidebar a:hover {
+      text-decoration: underline;
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+    }
+
+    header {
+      background-color: #ff8000;
+      padding: 20px;
+      color: white;
+      border-radius: 8px;
+    }
+
+    header h1 {
+      margin: 0;
+    }
+
+    .back-btn {
+      margin-top: 10px;
+      background-color: white;
+      color: #ff8000;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin: 30px 0;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-left: 6px solid #ffc891;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .stat-card h4 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .stat-card p {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ff8000;
+      margin: 0;
+    }
+
+    .filters {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .filters input, .filters select {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .user-card {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .user-card h3 {
+      margin-top: 0;
+      margin-bottom: 5px;
+    }
+
+    .status {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .status.online {
+      color: green;
+    }
+
+    .status.offline {
+      color: red;
+    }
+
+    .booking {
+      background: #f0f7ff;
+      margin-top: 10px;
+      padding: 10px;
+      border-left: 4px solid #ff8000;
+      border-radius: 6px;
+    }
+
+    .booking-type {
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #ff8000;
+    }
+
+    .no-bookings {
+      color: #999;
+      font-style: italic;
+    }
+
+    .delete-btn {
+      margin-top: 10px;
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      padding: 20px;
+      background: #ff8000;
+      color: white;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+  <h2>🛠 Bảng quản trị</h2>
+  <a href="/dashboard">📊 Thống kê</a>
+  <a href="/index">🏠 Trang chủ</a>
+  <a href="/logout">🚪 Đăng xuất</a>
+</div>
+
+  <div class="main">
+    <header>
+  <h1>Bảng điều khiển Document</h1>
+  <p>Chào mừng, <%= admin.fullname %> (Quản trị viên)</p>
+  <button class="back-btn" onclick="window.location.href='/index'">⬅ Quay về trang chủ</button>
+</header>
+
+    <!-- Admin stats -->
+    <div class="stats">
+      <div class="stat-card">
+        <h4>👥 Tổng người dùng</h4>
+        <p><%= users.length %></p>
+      </div>
+      <div class="stat-card">
+        <h4>🟢 Đang trực tuyến</h4>
+        <p><%= users.filter(u => u.isOnline).length %></p>
+      </div>
+   
+    </div>
+
+
+    <!-- User List -->
+    <div id="userCards">
+    <% users.forEach(user => { %>
+      <div class="user-card" data-username="<%= user.username.toLowerCase() %>" data-bookings="<%= user.bookings.map(b => b.type).join(',') %>">
+        <h3><%= user.fullname %> (@<%= user.username %>)</h3>
+<p class="status <%= user.isOnline ? 'online' : 'offline' %>">
+  <%= user.isOnline ? '🟢 Trực tuyến' : '🔴 Ngoại tuyến' %>
+</p>
+<form ...>
+  <button type="submit" class="delete-btn">🗑️ Xóa người dùng</button>
+</form>
+
+        <% if (user.bookings.length > 0) { %>
+  <button onclick="toggleBookings(this)" style="margin-top:10px; background:#007BFF; color:white; border:none; padding:6px 12px; border-radius:5px; cursor:pointer;">
+    📂 Hiển thị  (<%= user.bookings.length %>)
+  </button>
+
+  <div class="booking-list" style="display:none; margin-top:10px;">
+    <% user.bookings.forEach(b => { %>
+      <div class="booking">
+        <div class="booking-type"><%= b.type %></div>
+        <div>📅 Ngày đặt: <%= new Date(b.bookedAt).toLocaleString('vi-VN') %></div>
+        <div>🔍 Chi tiết:</div>
+        <pre><%= JSON.stringify(b.details, null, 2) %></pre>
+      </div>
+    <% }) %>
+  </div>
+<% } else { %>
+  
+<% } %>
+      </div>
+    <% }) %>
+    </div>
+
+    <footer>
+  &copy; <%= new Date().getFullYear() %> Bảng điều khiển Document
+</footer>
+  </div>
+
+  <div id="noResults" style="display:none; text-align:center; color:#999; font-style:italic;">
+  Không tìm thấy người dùng phù hợp.
+</div>
+
+ <script>
+  function applyFilters() {
+  const username = document.getElementById('searchUser').value.toLowerCase();
+  const selectedType = document.getElementById('typeFilter').value;
+  const cards = document.querySelectorAll('.user-card');
+  let visible = 0;
+
+  cards.forEach(card => {
+    const cardUser = card.dataset.username;
+    const bookingTypes = card.dataset.bookings.toLowerCase();
+
+    const matchesUsername = cardUser.includes(username);
+    const matchesType = !selectedType || bookingTypes.includes(selectedType.toLowerCase());
+
+    const shouldShow = matchesUsername && matchesType;
+    card.style.display = shouldShow ? 'block' : 'none';
+
+    if (shouldShow) visible++;
+  });
+
+  document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+}
+</script>
+<script>
+  function toggleBookings(btn) {
+  const container = btn.nextElementSibling;
+  const isVisible = container.style.display === 'block';
+
+  container.style.display = isVisible ? 'none' : 'block';
+  btn.innerText = isVisible ? '📂 Hiển thị đặt chỗ' : '📁 Ẩn đặt chỗ';
+}
+</script>
+</html>

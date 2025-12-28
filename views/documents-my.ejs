@@ -1,0 +1,24 @@
+<h2>My documents</h2>
+
+<ul>
+  <% docs.forEach(d => { %>
+    <li style="margin-bottom: 10px;">
+      <strong><%= d.originalName %></strong>
+      —
+      <a href="<%= d.url %>" target="_blank">View</a>
+
+      <!-- 🗑️ DELETE -->
+      <form 
+        action="/documents/<%= d._id %>/delete" 
+        method="POST" 
+        style="display:inline;"
+        onsubmit="return confirm('Delete this document?');"
+      >
+        <button type="submit" style="color:red;">Delete</button>
+      </form>
+    </li>
+  <% }) %>
+</ul>
+
+<a href="/documents/upload">Upload more</a> |
+<a href="/documents/all">All documents</a>
