@@ -1,0 +1,23 @@
+<h2>All uploaded documents</h2>
+
+<ul>
+  <% docs.forEach(d => { %>
+    <li>
+      <strong><%= d.username %></strong> —
+      <%= d.originalName %>
+      <a href="<%= d.url %>" target="_blank">View</a>
+
+      <% if (user && user.username === 'admin') { %>
+        <form 
+          action="/documents/<%= d._id %>/delete" 
+          method="POST" 
+          style="display:inline"
+        >
+          <button type="submit" onclick="return confirm('Delete this document?')">
+            Delete
+          </button>
+        </form>
+      <% } %>
+    </li>
+  <% }) %>
+</ul>
